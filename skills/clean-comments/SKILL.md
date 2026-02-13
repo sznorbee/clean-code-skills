@@ -1,6 +1,6 @@
 ---
 name: clean-comments
-description: Use when writing, fixing, editing, or reviewing Python comments and docstrings. Enforces Clean Code principles—no metadata, no redundancy, no commented-out code.
+description: Use when writing, fixing, editing, or reviewing TypeScript or JavaScript comments and JSDoc. Enforces Clean Code principles—no metadata, no redundancy, no commented-out code.
 ---
 
 # Clean Comments
@@ -18,13 +18,13 @@ irrelevance and misdirection."
 
 ## C3: No Redundant Comments
 
-```python
-# Bad - the code already says this
-i += 1  # increment i
-user.save()  # save the user
+```typescript
+// Bad - the code already says this
+i += 1;  // increment i
+user.save();  // save the user
 
-# Good - explains WHY, not WHAT
-i += 1  # compensate for zero-indexing in display
+// Good - explains WHY, not WHAT
+i += 1;  // compensate for zero-indexing in display
 ```
 
 ## C4: Write Comments Well
@@ -37,10 +37,11 @@ If a comment is worth writing, write it well:
 
 ## C5: Never Commit Commented-Out Code
 
-```python
-# DELETE THIS - it's an abomination
-# def old_calculate_tax(income):
-#     return income * 0.15
+```typescript
+// DELETE THIS - it's an abomination
+// function oldCalculateTax(income: number): number {
+//   return income * 0.15;
+// }
 ```
 
 Who knows how old it is? Who knows if it's meaningful? Delete it. 

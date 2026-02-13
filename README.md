@@ -5,7 +5,7 @@
 
 **Teach your AI to write code that doesn't suck.**
 
-This repository contains [Agent Skills](https://agentskills.io) that enforce Robert C. Martin's *Clean Code* principles. They work with Google Antigravity, Anthropic's Claude Code, and any agent that supports the Agent Skills standard.
+This repository contains [Agent Skills](https://agentskills.io) that enforce Robert C. Martin's *Clean Code* principles for TypeScript and JavaScript. They work with Google Antigravity, Anthropic's Claude Code, and any agent that supports the Agent Skills standard.
 
 ## Why?
 
@@ -22,7 +22,7 @@ These skills encode battle-tested solutions to exactly these problems—directly
 | Skill | Description | Rules |
 |-------|-------------|-------|
 | `boy-scout` | **Orchestrator**—always leave code cleaner than you found it | Coordinates all skills |
-| `python-clean-code` | **Master skill** with all 66 rules | C1-C5, E1-E2, F1-F4, G1-G36, N1-N7, P1-P3, T1-T9 |
+| `typescript-clean-code` | **Master skill** with all 66 rules | C1-C5, E1-E2, F1-F4, G1-G36, N1-N7, TS1-TS3, T1-T9 |
 | `clean-comments` | Minimal, accurate commenting | C1-C5 |
 | `clean-functions` | Small, focused, obvious functions | F1-F4 |
 | `clean-general` | Core principles (DRY, single responsibility) | G5, G16, G23, G25, G30, G36 |
@@ -113,52 +113,56 @@ Once installed, skills activate automatically based on context. Ask your agent t
 
 **Before** (10 violations):
 
-```python
-from utils import *  # P1
+```typescript
+import * as Utils from './utils';  // TS1 - prefer named imports
 
-# Author: John, Modified: 2024-01-15  # C1
-def proc(d, t, flag=False):  # N1, F1, F3
-    # Process the data  # C3
-    x = []  # N1
-    for i in d:
-        if flag:  # F3
-            if i['type'] == 'A':  # G23
-                x.append(i['val'] * 1.0825)  # G25
-            elif i['type'] == 'B':
-                x.append(i['val'] * 1.05)  # G25
-        else:
-            x.append(i['val'])
-    return x
+// Author: John, Modified: 2024-01-15  // C1
+function proc(d: Transaction[], x: number[], flag = false): number[] {  // N1, F1, F3
+  // Process the data  // C3
+  const result: number[] = [];  // N1
+  for (const i of d) {
+    if (flag) {  // F3
+      if (i.type === 'A') {  // G23
+        result.push(i.val * 1.0825);  // G25
+      } else if (i.type === 'B') {
+        result.push(i.val * 1.05);  // G25
+      }
+    } else {
+      result.push(i.val);
+    }
+  }
+  return result;
+}
 ```
 
 **After** (with skills active):
 
-```python
-import json
-from dataclasses import dataclass
-from typing import Literal
+```typescript
+const TAX_RATE_CA = 0.0825;
+const TAX_RATE_NY = 0.05;
+type TransactionType = 'CA' | 'NY';
 
-TAX_RATE_CA = 0.0825
-TAX_RATE_NY = 0.05
-TransactionType = Literal['CA', 'NY']
+interface Transaction {
+  value: number;
+  type: TransactionType;
+}
 
-@dataclass
-class Transaction:
-    value: float
-    type: TransactionType
+const TAX_RATES: Record<TransactionType, number> = {
+  CA: TAX_RATE_CA,
+  NY: TAX_RATE_NY,
+};
 
-def apply_tax(transaction: Transaction) -> float:
-    """Apply state-specific tax to transaction value."""
-    tax_rates = {'CA': TAX_RATE_CA, 'NY': TAX_RATE_NY}
-    return transaction.value * (1 + tax_rates[transaction.type])
+function applyTax(transaction: Transaction): number {
+  return transaction.value * (1 + TAX_RATES[transaction.type]);
+}
 
-def process_transactions_with_tax(transactions: list[Transaction]) -> list[float]:
-    """Calculate taxed values for all transactions."""
-    return [apply_tax(t) for t in transactions]
+function processTransactionsWithTax(transactions: Transaction[]): number[] {
+  return transactions.map(applyTax);
+}
 
-def process_transactions_without_tax(transactions: list[Transaction]) -> list[float]:
-    """Extract raw values from all transactions."""
-    return [t.value for t in transactions]
+function processTransactionsWithoutTax(transactions: Transaction[]): number[] {
+  return transactions.map((t) => t.value);
+}
 ```
 
 ---
@@ -208,7 +212,7 @@ def process_transactions_without_tax(transactions: list[Transaction]) -> list[fl
 | G21 | Understand the algorithm |
 | G22 | Make dependencies physical |
 | G23 | Polymorphism over if/else |
-| G24 | Follow conventions (PEP 8) |
+| G24 | Follow conventions (ESLint, Prettier) |
 | G25 | Named constants, not magic numbers |
 | G26 | Be precise |
 | G27 | Structure over convention |
@@ -233,12 +237,12 @@ def process_transactions_without_tax(transactions: list[Transaction]) -> list[fl
 | N6 | No encodings (no Hungarian notation) |
 | N7 | Names describe side effects |
 
-### Python-Specific (P1-P3)
+### TypeScript-Specific (TS1-TS3)
 | Rule | Principle |
 |------|-----------|
-| P1 | No wildcard imports |
-| P2 | Use Enums, not magic constants |
-| P3 | Type hints on public interfaces |
+| TS1 | Explicit imports (no namespace pollution) |
+| TS2 | Use `enum` or `as const` for constants |
+| TS3 | Strict types on public APIs (no `any`) |
 
 ### Tests (T1-T9)
 | Rule | Principle |
@@ -275,7 +279,7 @@ Add your own rules by editing the `SKILL.md` files or creating new skill folders
 
 ```
 skills/
-├── python-clean-code/
+├── typescript-clean-code/
 │   └── SKILL.md
 ├── clean-comments/
 │   └── SKILL.md
@@ -288,10 +292,10 @@ skills/
 For stricter enforcement, add a `scripts/` folder with linters the agent can run:
 
 ```
-skills/python-clean-code/
+skills/typescript-clean-code/
 ├── SKILL.md
 └── scripts/
-    └── lint.py
+    └── lint.sh
 ```
 
 ---
@@ -312,7 +316,7 @@ This keeps the agent fast—it's not thinking about database migrations when you
 
 PRs welcome! Some ideas:
 
-- [ ] Additional language support (TypeScript, Go, Rust)
+- [ ] Additional language support (Python, Go, Rust)
 - [ ] Integration tests
 - [ ] Pre-commit hooks
 - [ ] IDE extensions
