@@ -43,6 +43,25 @@ You don't have to make code perfect—just **a little bit better** with every to
 
 ## Installation
 
+### Cursor
+
+**Project-specific** (applies to one project):
+
+```bash
+# From your project root
+mkdir -p .cursor/skills
+cp -r skills/* .cursor/skills/
+```
+
+**Global** (applies to all projects):
+
+```bash
+mkdir -p ~/.cursor/skills
+cp -r skills/* ~/.cursor/skills/
+```
+
+**Note:** Use `~/.cursor/skills/`, not `~/.cursor/skills-cursor/`. The latter is for Cursor's built-in skills.
+
 ### Google Antigravity
 
 **Project-specific** (applies to one project):
